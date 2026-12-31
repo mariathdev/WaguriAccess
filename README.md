@@ -19,6 +19,11 @@ Employees who know their current password can change it from a desktop or phone.
 
 ## Getting started
 
+```sh
+git clone https://github.com/mariathdev/WaguriAccess.git
+cd WaguriAccess
+```
+
 To explore the portal without connecting a directory, start with the [interface tour](#interface-tour). For a working installation, use Docker Compose and an isolated test directory with a dedicated service account.
 
 1. Run `cp .env.example .env` in the repository root. Set `LDAP_SERVER`, `LDAP_DOMAIN`, `LDAP_BASE_DN`, `LDAP_BIND_USER` and `LDAP_BIND_PASSWORD`. Keep the file private.
