@@ -1,11 +1,11 @@
 <div align="center">
 
-<img src="docs/brand/banner.svg" alt="OpenAD: Active Directory password changes, without a ticket to IT" width="100%">
+<img src="docs/brand/banner.svg" alt="Waguri Access: Active Directory password changes, without a ticket to IT" width="100%">
 
 A three-field form that changes a person's password in Active Directory. No
 session, no database, no password stored anywhere.
 
-[![License](https://img.shields.io/badge/license-all%20rights%20reserved-7C3AED)](LICENSE.md) ![Stack](https://img.shields.io/badge/FastAPI-Python%203.12-7C3AED) ![Runtime](https://img.shields.io/badge/image-150%20MB%20enforced-A855F7) ![Status](https://img.shields.io/badge/status-in%20production-0F7A42)
+[![License](https://img.shields.io/badge/license-all%20rights%20reserved-1C1C1C)](LICENSE.md) ![Stack](https://img.shields.io/badge/FastAPI-Python%203.12-1C1C1C) ![Runtime](https://img.shields.io/badge/image-150%20MB%20enforced-49494D) ![Status](https://img.shields.io/badge/status-in%20production-0F7A42)
 
 [The screen](#the-screen) · [How it works](#how-it-works) · [Run it](#run-it) · [Configure](#configure) · [Security](#security) · [License](#license)
 
@@ -20,29 +20,29 @@ most expensive relative to what it solves: someone in IT stops what they're
 doing, confirms the identity of whoever called and types the new password into
 ADUC.
 
-OpenAD takes IT out of the middle. The person opens the page, proves who they
+Waguri Access takes IT out of the middle. The person opens the page, proves who they
 are with their current password and picks a new one. Active Directory remains
 the authority: complexity, history and minimum age are validated by the domain
 GPO, not by this code.
 
 <div align="center">
-<img src="docs/capturas/portal.webp" alt="The password change portal" width="62%">
+<a href="docs/capturas/portal.webp"><img src="docs/capturas/portal.webp" alt="Waguri Access showing account, current password and new password fields" width="64%"></a>
 </div>
 
 ---
 
 ## The screen
 
+The form catches short passwords before sending a request. In a live deployment, Active Directory enforces the domain policy.
+
 <table>
 <tr>
-<td width="50%"><img src="docs/capturas/erro.webp" alt="Validation rejecting the new password"><br><sub><b>Rejected</b> · the reason shows up in the field, not in a generic alert</sub></td>
-<td width="50%"><img src="docs/capturas/sucesso.webp" alt="Password changed successfully"><br><sub><b>Success</b> · no redirect, no session to close</sub></td>
+<td width="50%" valign="top"><a href="docs/capturas/erro.webp"><img src="docs/capturas/erro.webp" alt="The form highlights a password under eight characters" width="100%"></a><br><sub><b>Validation</b> · The form highlights a password under eight characters</sub></td>
+<td width="50%" valign="top"><a href="docs/capturas/sucesso.webp"><img src="docs/capturas/sucesso.webp" alt="The form clears its fields and displays the success message" width="100%"></a><br><sub><b>Confirmation</b> · The form clears its fields and displays the success message</sub></td>
 </tr>
 </table>
 
-> These aren't mockups: it's the application running, with real backend
-> validation responding. Password strength is measured in the browser only to
-> give immediate feedback — what decides whether a password is valid is AD.
+The screenshots use a sample account. The confirmation shows a simulated API response. No directory password was changed.
 
 ---
 
@@ -70,7 +70,7 @@ The change happens in three steps, and none of them stores the password.
 connection with the UPN and the current password the person typed. If the bind
 fails, the password is wrong — and it's the domain saying so, with its own
 error code (`52e` wrong password, `775` account locked out, `533` account
-disabled). OpenAD has no user table to query, because it has no database.
+disabled). Waguri Access has no user table to query, because it has no database.
 
 **The service account is what writes, and that's deliberate.** The more obvious
 path would be for the person themselves to run `unicodePwd` with a `DELETE` of
@@ -164,10 +164,10 @@ image — the frontend reads `GET /api/branding` on load and applies it:
 
 | Variable | Default |
 |---|---|
-| `BRAND_NAME` | `OpenAD` |
+| `BRAND_NAME` | `Waguri Access` |
 | `BRAND_LOGO_URL` | `/static/brand-mark.svg` |
-| `BRAND_COLOR` | `#7C3AED` |
-| `BRAND_COLOR_ACCENT` | `#A855F7` |
+| `BRAND_COLOR` | `#1C1C1C` |
+| `BRAND_COLOR_ACCENT` | `#49494D` |
 | `BRAND_FOOTER` | empty, falls back to `BRAND_NAME` |
 | `BRAND_UPN_EXAMPLE` | `usuario@empresa.local` |
 
@@ -283,7 +283,7 @@ level=INFO logger=openad ldap.change_password status=success upn=joao@empresa.lo
   limit IP can be forged. One more reason not to publish port 8000.
 - **There's no forgotten-password recovery.** Changing requires knowing the
   current password. Whoever doesn't know it still needs the service desk —
-  OpenAD solves the volume, not the edge case.
+  Waguri Access solves the volume, not the edge case.
 - **No MFA.** Proof of identity is the current password, and that's it.
 - **The interface is in Portuguese**, with the AD error messages translated by
   hand.
@@ -292,7 +292,7 @@ level=INFO logger=openad ldap.change_password status=success upn=joao@empresa.lo
 
 ## License
 
-**© 2026 NerdResolve. All rights reserved.** See [LICENSE.md](LICENSE.md).
+**Copyright and license.** See [LICENSE.md](LICENSE.md).
 
 The repository is public for technical evaluation and portfolio demonstration.
 The code may be read and studied; there is no license to use, copy or
@@ -302,10 +302,10 @@ redistribute it.
 
 <div align="center">
 
-<img src="docs/brand/nerdresolve-mark.png" alt="" width="42">
+<img src="docs/brand/waguri-mark.png" alt="" width="42">
 
-**OpenAD**, built by [NerdResolve](https://nerdresolve.com)
+**Waguri Access**, built by [Waguri](https://waguri.dev)
 
-Want a portal like this in your infrastructure? **contact@nerdresolve.com**
+Want a portal like this in your infrastructure? [waguri.dev](https://waguri.dev/)
 
 </div>

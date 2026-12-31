@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OpenAD</title>
+    <title>Waguri Access</title>
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
     <style>
         *, *::before, *::after {
@@ -12,21 +12,21 @@
             padding: 0;
         }
 
-        /* Paleta NerdResolve. --marca e --marca-acento sao sobrescritas em
+        /* Paleta Waguri. --marca e --marca-acento sao sobrescritas em
            tempo de execucao por GET /api/branding (BRAND_COLOR e
            BRAND_COLOR_ACCENT), por isso os nomes dizem o papel, nao a cor:
            trocar a marca nao deve obrigar a reescrever regra de CSS. */
         :root {
-            --marca: #7C3AED;
-            --marca-escura: #6D28D9;
-            --marca-acento: #A855F7;
-            --cinza: #9691A4;
-            --cinza-light: #E4E1EA;
+            --marca: #1C1C1C;
+            --marca-escura: #121212;
+            --marca-acento: #49494D;
+            --cinza: #5F5F63;
+            --cinza-light: #DEDEDE;
             --branco: #FFFFFF;
             --erro: #C41F2C;
             --sucesso: #0F7A42;
-            --texto: #12082B;
-            --texto-secundario: #4A4358;
+            --texto: #1C1C1C;
+            --texto-secundario: #5F5F63;
         }
 
         html {
@@ -35,7 +35,7 @@
 
         body {
             min-height: 100%;
-            font-family: "Lucida Sans", "Lucida Grande", "Lucida Sans Unicode", sans-serif;
+            font-family: Inter, system-ui, sans-serif;
             background: var(--branco);
             color: var(--texto);
             text-align: left;
@@ -43,49 +43,6 @@
             flex-direction: column;
             line-height: 1.5;
             -webkit-font-smoothing: antialiased;
-        }
-
-        /* Trapezoid top bar — 331.3deg angle via skew */
-        .trapezoid-top {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 6px;
-            background: linear-gradient(
-                90deg,
-                var(--marca) 0%,
-                var(--marca) 60%,
-                var(--marca-acento) 60%,
-                var(--marca-acento) 100%
-            );
-            z-index: 100;
-        }
-
-        .trapezoid-bg {
-            position: fixed;
-            top: 0;
-            right: -120px;
-            width: 400px;
-            height: 100vh;
-            background: var(--marca);
-            opacity: 0.03;
-            transform: skewX(-28.7deg);
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        .trapezoid-bg-accent {
-            position: fixed;
-            top: 0;
-            right: -60px;
-            width: 180px;
-            height: 100vh;
-            background: var(--marca-acento);
-            opacity: 0.04;
-            transform: skewX(-28.7deg);
-            z-index: 0;
-            pointer-events: none;
         }
 
         .page-wrapper {
@@ -103,9 +60,9 @@
             max-width: 460px;
             background: var(--branco);
             border: 1px solid var(--cinza-light);
-            border-radius: 4px;
+            border-radius: 24px;
             padding: 48px 40px 40px;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.04);
         }
 
         /* Logo area — breathing room as per PRD */
@@ -176,14 +133,14 @@
             color: var(--texto);
             background: var(--branco);
             border: 1px solid var(--cinza-light);
-            border-radius: 3px;
+            border-radius: 16px;
             outline: none;
             transition: border-color 0.2s ease;
         }
 
         .form-group input:focus {
             border-color: var(--marca);
-            box-shadow: 0 0 0 2px rgba(0, 120, 78, 0.08);
+            box-shadow: 0 0 0 2px rgba(0,0,0,.05);
         }
 
         .form-group input.input-error {
@@ -263,7 +220,7 @@
             color: var(--branco);
             background: var(--marca);
             border: none;
-            border-radius: 3px;
+            border-radius: 16px;
             cursor: pointer;
             transition: background-color 0.2s ease;
             letter-spacing: 0.3px;
@@ -305,7 +262,7 @@
         /* Feedback messages */
         .feedback {
             padding: 12px 14px;
-            border-radius: 3px;
+            border-radius: 16px;
             font-size: 13px;
             margin-bottom: 20px;
             display: none;
@@ -352,12 +309,35 @@
                 height: 44px;
             }
         }
-    </style>
+    @font-face { font-family: Inter; src: url("/static/Inter-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+.developer-credit {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 clamp(12px, 3vw, 32px) 12px;
+}
+.developer-credit a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 4px;
+  color: var(--credit-ink, #5f5f63);
+  font-size: 12px;
+  text-decoration: none;
+}
+.developer-credit img { opacity: .72; }
+.developer-credit a:hover .developer-credit-name,
+.developer-credit a:focus-visible .developer-credit-name { text-decoration: underline; }
+@media (max-width: 720px) {
+  .developer-credit { justify-content: center; }
+  .developer-credit a { min-height: 44px; }
+}
+body { background: #fcfcfc; }
+.logo-text { text-transform: none; letter-spacing: -.035em; font-weight: 600; }
+.submit-btn { border-radius: 999px; }
+</style>
 </head>
 <body>
-    <div class="trapezoid-top"></div>
-    <div class="trapezoid-bg"></div>
-    <div class="trapezoid-bg-accent"></div>
 
     <div class="page-wrapper">
         <div class="card">
@@ -373,9 +353,9 @@
                         id="brandLogo"
                         draggable="false"
                     />
-                    <div class="logo-text" id="brandName">OpenAD</div>
+                    <div class="logo-text" id="brandName">Waguri Access</div>
                 </div>
-                <p class="page-title">Alteracao de Senha</p>
+                <p class="page-title">Alteração de senha</p>
             </div>
 
             <!-- Feedback area -->
@@ -384,7 +364,7 @@
             <!-- Password change form -->
             <form id="passwordForm" novalidate autocomplete="off">
                 <div class="form-group">
-                    <label for="upn">Usuario (UPN)</label>
+                    <label for="upn">Usuário (UPN)</label>
                     <div class="input-wrapper">
                         <input
                             type="text"
@@ -401,7 +381,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="currentPassword">Senha Atual</label>
+                    <label for="currentPassword">Senha atual</label>
                     <div class="input-wrapper">
                         <input
                             type="password"
@@ -423,7 +403,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="newPassword">Nova Senha</label>
+                    <label for="newPassword">Nova senha</label>
                     <div class="input-wrapper">
                         <input
                             type="password"
@@ -443,19 +423,25 @@
                     </div>
                     <div class="strength-bar"><div class="strength-bar-fill" id="strengthFill"></div></div>
                     <div class="strength-label" id="strengthLabel"></div>
-                    <div class="field-hint">Minimo de 8 caracteres. Deve atender a politica de complexidade do dominio.</div>
+                    <div class="field-hint">Mínimo de 8 caracteres. Siga a política de complexidade do domínio.</div>
                     <div class="field-error" id="newPasswordError"></div>
                 </div>
 
                 <button type="submit" class="submit-btn" id="submitBtn">
-                    Alterar Senha
+                    Alterar senha
                     <span class="spinner"></span>
                 </button>
             </form>
         </div>
     </div>
 
-    <div class="footer" id="brandFooter">OpenAD &mdash; Portal de Autoatendimento</div>
+    <div class="footer" id="brandFooter">Waguri Access &mdash; Portal de Autoatendimento</div>
+    <footer class="developer-credit">
+      <a href="https://waguri.dev/" target="_blank" rel="noopener noreferrer">
+        <img src="/static/brand/waguri-mark.svg" width="15" height="17" alt="">
+        <span>Desenvolvido por <span class="developer-credit-name">waguri.dev</span></span>
+      </a>
+    </footer>
 
     <script>
         (function () {
@@ -472,7 +458,7 @@
 
             var UPN_REGEX = /^[a-zA-Z0-9_.+\-]+@[a-zA-Z0-9\-]+(\.[a-zA-Z0-9\-]+)*$/;
 
-            // Branding. The page ships with OpenAD defaults and repaints itself
+            // Branding. The page ships with Waguri Access defaults and repaints itself
             // from GET /api/branding, so an operator rebrands the portal with
             // environment variables alone. A failed call is not an error worth
             // showing: the defaults already on screen stay as they are.
@@ -579,11 +565,11 @@
                 var valid = true;
 
                 if (!upnInput.value.trim()) {
-                    showFieldError("upnError", "Informe seu usuario (UPN).");
+                    showFieldError("upnError", "Informe seu usuário (UPN).");
                     upnInput.classList.add("input-error");
                     valid = false;
                 } else if (!UPN_REGEX.test(upnInput.value.trim())) {
-                    showFieldError("upnError", "Formato invalido. Use: " + UPN_EXAMPLE);
+                    showFieldError("upnError", "Formato inválido. Use: " + UPN_EXAMPLE);
                     upnInput.classList.add("input-error");
                     valid = false;
                 }
