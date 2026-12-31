@@ -1,6 +1,6 @@
 # License
 
-**© 2026 NerdResolve. All rights reserved.**
+**© 2026 Matheus Tavares Mariath Vianna. All rights reserved.**
 
 This repository is public for **technical evaluation and portfolio
 demonstration**. The code may be read, studied and quoted with attribution.
@@ -25,8 +25,8 @@ You may not:
 
 ## Brand
 
-The **NerdResolve** visual identity — the logo, the colors and the name —
-belongs to NerdResolve and is **not** covered by any permission above. An
+The **Waguri** visual identity — the logo, the colors and the name —
+belongs to Matheus Tavares Mariath Vianna and is **not** covered by any permission above. An
 authorized fork swaps the brand out through the `BRAND_*` variables.
 
 ## No warranty
@@ -39,4 +39,4 @@ and the network channel to the Domain Controller.
 ## Want something like this?
 
 This repository is a showcase. If you want a portal like this running in your
-infrastructure, talk to NerdResolve: **contact@nerdresolve.com**
+infrastructure, talk to Matheus Tavares Mariath Vianna: **contato@mariath.dev**

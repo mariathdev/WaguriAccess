@@ -55,10 +55,10 @@ If you forgot your password, or your current password falls outside the portal's
 | --- | --- |
 | [Portal](app/static/index.html) | Loads company branding from `GET /api/branding` and submits the form to [FastAPI](app/main.py). |
 | [Request checks](app/validators.py) | The API applies a [per-IP limit](app/rate_limiter.py) and checks the supplied fields. |
-| [Directory operation](app/ldap_service.py) | The service account looks up the user. A separate user bind verifies the current password before the service account performs a delegated password reset. |
+| [Directory operation](app/ldap_service.py) | The user binds over verified StartTLS, resolves their own DN, and submits one delete/add password change. |
 | [Connection](app/ldap_client.py) | The LDAP client uses the configured directory host, StartTLS setting and CA path. |
 
-The delegated reset makes the service account a sensitive credential. Limit its permissions to the organizational units the portal serves.
+Remove any previously delegated Reset Password rights. The service account only checks connectivity.
 
 ## Docs
 

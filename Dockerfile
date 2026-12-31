@@ -21,4 +21,4 @@ USER appuser
 EXPOSE 8000
 
 # Single worker — respects 150 MB memory limit defined in docker-compose
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--log-level", "info"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--forwarded-allow-ips", "", "--log-level", "info"]

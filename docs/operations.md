@@ -4,7 +4,7 @@
 
 ## Directory connection
 
-Use a test organizational unit for the first deployment. The service account needs directory read access for the user lookup and delegated **Reset Password** rights within the intended scope. The [directory service](../app/ldap_service.py) verifies the current password with a user bind before using that delegation.
+Test with a dedicated account. Revoke any Reset Password delegation. The service identity only checks connectivity. Users must be able to read their own DN and change their own password.
 
 Create a local `.env` from the template. Use a directory hostname covered by the server certificate. Replace these illustrative values with your test environment and set `LDAP_BIND_PASSWORD` privately. Keep credentials out of version control, screenshots and tickets.
 
@@ -18,7 +18,7 @@ LDAP_USE_TLS=true
 CA_CERT_PATH=/certs/ca.crt
 ```
 
-The [client](../app/ldap_client.py) uses StartTLS over LDAP. Changing the port to 636 does not activate implicit LDAPS. With StartTLS enabled but no CA path, peer verification is disabled. Supply a readable CA certificate inside the container.
+The [client](../app/ldap_client.py) requires StartTLS on port 389. It validates the server certificate with the system trust store or the configured CA. Remove any previous LDAP_USE_TLS=false setting before upgrading.
 
 ## Network boundary
 
@@ -31,7 +31,7 @@ For a reverse proxy running on the same host, replace the existing `ports` entry
       - "/etc/openad/ca.crt:/certs/ca.crt:ro"
 ```
 
-Serve the portal and API through the same internal HTTPS origin. Restrict direct access to the backend. The [API](../app/main.py) accepts all CORS origins and trusts the first address in `X-Forwarded-For`. Restrict origins at the proxy and overwrite that header with the verified client address. Keep request bodies out of logs.
+Serve the portal and API on the same HTTPS origin. The supplied container ignores forwarding headers. Behind a reverse proxy, restrict ingress to that proxy, replace the empty --forwarded-allow-ips argument with its exact IP and have it overwrite X-Forwarded-For. Never trust every address.
 
 ## Installation checks
 
@@ -40,7 +40,7 @@ From the repository root, run `docker compose up -d --build` and inspect `docker
 | Observation | Check |
 | --- | --- |
 | `GET /health` returns 503 | Check directory DNS, connectivity, certificate mount and service account configuration. |
-| Health is good but a change fails | Health verifies the service bind only. Check the search base, user credentials, delegated reset scope and directory password policy. |
+| Health is good but a change fails | Verify the user can read their own DN, TLS is valid and the new password satisfies domain policy. |
 | The portal rejects an existing password | Both the current and new password must contain 12–128 characters. Arrange assisted support for users outside these limits. |
 | Users share a rate limit | Check the proxy's client address handling. The default is five attempts per IP in 300 seconds. Counters live in each process and reset on restart. |
 

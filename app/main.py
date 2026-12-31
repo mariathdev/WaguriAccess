@@ -14,7 +14,6 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
 from fastapi import FastAPI, Request
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -69,15 +68,6 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS — same-origin only; adjust CORS_ORIGINS env if behind a reverse proxy
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["POST", "GET"],
-    allow_headers=["Content-Type"],
-)
-
-
 class PasswordChangeRequest(BaseModel):
     upn: str
     current_password: str
@@ -91,10 +81,7 @@ class PasswordChangeResponse(BaseModel):
 
 
 def _client_ip(request: Request) -> str:
-    """Extract client IP from request, honouring X-Forwarded-For when present."""
-    forwarded = request.headers.get("X-Forwarded-For")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
+    # Only the ASGI server may resolve proxies configured by the operator.
     return request.client.host if request.client else "unknown"
 
 

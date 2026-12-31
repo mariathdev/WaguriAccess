@@ -1,12 +1,6 @@
-"""
-ldap_client.py — Low-level LDAP connection factory.
-
-Responsible for building Server and Connection objects according to the
-configured transport mode (plain or StartTLS). No business logic lives
-here — only connection construction and lifecycle helpers.
-"""
+"""Verified StartTLS connections for the directory."""
 import logging
-import re
+from contextlib import suppress
 import ssl
 
 import ldap3
@@ -18,25 +12,10 @@ from app.config import settings
 logger = logging.getLogger("waguri-access")
 
 
-def _build_tls() -> Tls | None:
-    """
-    Build a Tls object for StartTLS connections.
-    Returns None when TLS is not active.
-    """
+def _build_tls() -> Tls:
     if not settings.LDAP_USE_TLS:
-        return None
-
-    if settings.CA_CERT_PATH:
-        return Tls(
-            validate=ssl.CERT_REQUIRED,
-            ca_certs_file=settings.CA_CERT_PATH,
-            version=ssl.PROTOCOL_TLS_CLIENT,
-        )
-
-    # No CA cert provided — disable peer validation.
-    # Acceptable on isolated internal networks; not recommended for production
-    # with routable addresses. Set CA_CERT_PATH to enable full validation.
-    return Tls(validate=ssl.CERT_NONE)
+        raise LDAPException("StartTLS is required")
+    return Tls(validate=ssl.CERT_REQUIRED, ca_certs_file=settings.CA_CERT_PATH or None)
 
 
 def build_server() -> Server:
@@ -61,39 +40,24 @@ def open_connection(
     password: str,
     read_only: bool = False,
 ) -> Connection:
-    """
-    Open and bind an LDAP connection for the given credentials.
-
-    Applies StartTLS upgrade before bind when LDAP_USE_TLS is true.
-    Raises LDAPException subclasses on any failure — callers handle them.
-    """
+    if not settings.LDAP_USE_TLS or not user or not password:
+        raise LDAPException("TLS and credentials required")
     conn = Connection(
-        server,
-        user=user,
-        password=password,
-        authentication=ldap3.SIMPLE,
-        raise_exceptions=True,
-        read_only=read_only,
-        receive_timeout=10,
+        server, user=user, password=password, authentication=ldap3.SIMPLE,
+        raise_exceptions=True, read_only=read_only, receive_timeout=10,
+        auto_referrals=False, auto_bind=False,
     )
-
-    if settings.LDAP_USE_TLS:
+    try:
         conn.open()
-        conn.start_tls()
-
-    conn.bind()
-    return conn
-
-
-def extract_ad_error_code(message: str) -> str | None:
-    """
-    Parse the AD-specific sub-error code from an LDAP error string.
-    AD error messages follow the pattern: '... data <hex_code>, ...'
-    Example: '80090308: LdapErr: DSID-0C09044E, comment: AcceptSecurityContext
-              error, data 52e, v2580'
-    """
-    match = re.search(r",\s*data\s+([0-9a-fA-F]+)", message)
-    return match.group(1).lower() if match else None
+        if not conn.start_tls() or not conn.tls_started:
+            raise LDAPException("StartTLS failed")
+        if not conn.bind():
+            raise LDAPException("Bind failed")
+        return conn
+    except Exception:
+        with suppress(LDAPException, OSError):
+            conn.unbind()
+        raise
 
 
 def probe_service_account() -> tuple[bool, str]:
@@ -102,8 +66,8 @@ def probe_service_account() -> tuple[bool, str]:
     Used at startup and by the /health endpoint.
     Returns (ok: bool, detail: str).
     """
-    server = build_server()
     try:
+        server = build_server()
         conn = open_connection(
             server,
             user=settings.LDAP_BIND_USER,
@@ -113,7 +77,7 @@ def probe_service_account() -> tuple[bool, str]:
         conn.unbind()
         logger.info("ldap.probe status=ok server=%s port=%d", settings.LDAP_SERVER, settings.LDAP_PORT)
         return True, "LDAP connection successful."
-    except LDAPException as exc:
+    except (LDAPException, OSError, ValueError) as exc:
         logger.error(
             "ldap.probe status=failed server=%s port=%d error=%s",
             settings.LDAP_SERVER, settings.LDAP_PORT, type(exc).__name__,
