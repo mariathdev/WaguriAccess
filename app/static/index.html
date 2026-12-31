@@ -5,643 +5,487 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Waguri Access</title>
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-    <style>
-        *, *::before, *::after {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        /* Paleta Waguri. --marca e --marca-acento sao sobrescritas em
-           tempo de execucao por GET /api/branding (BRAND_COLOR e
-           BRAND_COLOR_ACCENT), por isso os nomes dizem o papel, nao a cor:
-           trocar a marca nao deve obrigar a reescrever regra de CSS. */
-        :root {
-            --marca: #1C1C1C;
-            --marca-escura: #121212;
-            --marca-acento: #49494D;
-            --cinza: #5F5F63;
-            --cinza-light: #DEDEDE;
-            --branco: #FFFFFF;
-            --erro: #C41F2C;
-            --sucesso: #0F7A42;
-            --texto: #1C1C1C;
-            --texto-secundario: #5F5F63;
-        }
-
-        html {
-            height: 100%;
-        }
-
-        body {
-            min-height: 100%;
-            font-family: Inter, system-ui, sans-serif;
-            background: var(--branco);
-            color: var(--texto);
-            text-align: left;
-            display: flex;
-            flex-direction: column;
-            line-height: 1.5;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .page-wrapper {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 40px 24px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .card {
-            width: 100%;
-            max-width: 460px;
-            background: var(--branco);
-            border: 1px solid var(--cinza-light);
-            border-radius: 24px;
-            padding: 48px 40px 40px;
-            box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.04);
-        }
-
-        /* Logo area — breathing room as per PRD */
-        .logo-area {
-            margin-bottom: 36px;
-            padding-bottom: 24px;
-            border-bottom: 1px solid var(--cinza-light);
-        }
-
-        .logo-mark {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 8px;
-        }
-
-        .logo-img {
-            width: 52px;
-            height: 52px;
-            object-fit: contain;
-            display: block;
-            flex-shrink: 0;
-        }
-
-        .logo-text {
-            font-size: 22px;
-            font-weight: 700;
-            color: var(--marca);
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            line-height: 1.2;
-        }
-
-        .logo-text span {
-            color: var(--marca-acento);
-        }
-
-        .page-title {
-            font-size: 15px;
-            color: var(--texto-secundario);
-            font-weight: 400;
-            margin-top: 6px;
-        }
-
-        /* Form */
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--texto);
-            margin-bottom: 6px;
-            letter-spacing: 0.2px;
-        }
-
-        .input-wrapper {
-            position: relative;
-        }
-
-        .form-group input {
-            width: 100%;
-            padding: 12px 14px;
-            font-family: inherit;
-            font-size: 14px;
-            color: var(--texto);
-            background: var(--branco);
-            border: 1px solid var(--cinza-light);
-            border-radius: 16px;
-            outline: none;
-            transition: border-color 0.2s ease;
-        }
-
-        .form-group input:focus {
-            border-color: var(--marca);
-            box-shadow: 0 0 0 2px rgba(0,0,0,.05);
-        }
-
-        .form-group input.input-error {
-            border-color: var(--erro);
-        }
-
-        .toggle-password {
-            position: absolute;
-            right: 10px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: none;
-            border: none;
-            cursor: pointer;
-            color: var(--cinza);
-            padding: 4px;
-            display: flex;
-            align-items: center;
-        }
-
-        .toggle-password:hover {
-            color: var(--texto-secundario);
-        }
-
-        .toggle-password svg {
-            width: 18px;
-            height: 18px;
-        }
-
-        .field-hint {
-            font-size: 12px;
-            color: var(--texto-secundario);
-            margin-top: 4px;
-        }
-
-        .field-error {
-            font-size: 12px;
-            color: var(--erro);
-            margin-top: 4px;
-            display: none;
-        }
-
-        .field-error.visible {
-            display: block;
-        }
-
-        /* Password strength bar */
-        .strength-bar {
-            height: 3px;
-            background: var(--cinza-light);
-            border-radius: 2px;
-            margin-top: 8px;
-            overflow: hidden;
-        }
-
-        .strength-bar-fill {
-            height: 100%;
-            width: 0%;
-            border-radius: 2px;
-            transition: width 0.3s ease, background-color 0.3s ease;
-        }
-
-        .strength-label {
-            font-size: 11px;
-            color: var(--texto-secundario);
-            margin-top: 3px;
-            min-height: 16px;
-        }
-
-        /* Submit button */
-        .submit-btn {
-            width: 100%;
-            padding: 13px 20px;
-            font-family: inherit;
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--branco);
-            background: var(--marca);
-            border: none;
-            border-radius: 16px;
-            cursor: pointer;
-            transition: background-color 0.2s ease;
-            letter-spacing: 0.3px;
-            margin-top: 8px;
-            position: relative;
-        }
-
-        .submit-btn:hover:not(:disabled) {
-            background: var(--marca-escura);
-        }
-
-        .submit-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        .submit-btn .spinner {
-            display: none;
-            width: 18px;
-            height: 18px;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-top-color: var(--branco);
-            border-radius: 50%;
-            animation: spin 0.6s linear infinite;
-            position: absolute;
-            right: 16px;
-            top: 50%;
-            transform: translateY(-50%);
-        }
-
-        .submit-btn.loading .spinner {
-            display: block;
-        }
-
-        @keyframes spin {
-            to { transform: translateY(-50%) rotate(360deg); }
-        }
-
-        /* Feedback messages */
-        .feedback {
-            padding: 12px 14px;
-            border-radius: 16px;
-            font-size: 13px;
-            margin-bottom: 20px;
-            display: none;
-            line-height: 1.4;
-        }
-
-        .feedback.visible {
-            display: block;
-        }
-
-        .feedback.success {
-            background: rgba(0, 120, 78, 0.06);
-            border: 1px solid rgba(0, 120, 78, 0.15);
-            color: var(--sucesso);
-        }
-
-        .feedback.error {
-            background: rgba(192, 57, 43, 0.06);
-            border: 1px solid rgba(192, 57, 43, 0.15);
-            color: var(--erro);
-        }
-
-        /* Footer */
-        .footer {
-            text-align: center;
-            padding: 16px 24px;
-            font-size: 11px;
-            color: var(--cinza);
-            position: relative;
-            z-index: 1;
-        }
-
-        @media (max-width: 520px) {
-            .card {
-                padding: 36px 24px 28px;
-            }
-
-            .logo-text {
-                font-size: 19px;
-            }
-
-            .logo-img {
-                width: 44px;
-                height: 44px;
-            }
-        }
-    @font-face { font-family: Inter; src: url("/static/Inter-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-.developer-credit {
-  display: flex;
-  justify-content: flex-end;
-  padding: 0 clamp(12px, 3vw, 32px) 12px;
+<style>
+@font-face {
+  font-family: Inter;
+  src: url("/static/Inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
 }
-.developer-credit a {
+
+:root {
+  color-scheme: light;
+  --marca: #1c1c1c;
+  --texto: #1c1c1c;
+  --suave: #68686c;
+  --linha: #eaeaea;
+  --panel: #fff;
+  --sidebar: #fafafa;
+  --active: #eaeaea;
+  --field: #f3f3f3;
+  --paper: #fff;
+  --danger: #b62828;
+  --success: #157041;
+  --focus: #1e86fc;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --marca: #f5f5f5;
+  --texto: #f5f5f5;
+  --suave: #aaa;
+  --linha: #2d2d2d;
+  --panel: #161616;
+  --sidebar: #0e0e0e;
+  --active: #262626;
+  --field: #222;
+  --paper: #151515;
+  --danger: #ff9494;
+  --success: #80daa8;
+}
+* { box-sizing: border-box; }
+body, h1, h2, p { margin: 0; }
+body {
+  font: 14px/1.5 Inter, system-ui, sans-serif;
+  color: var(--texto);
+  background: var(--panel);
+  display: grid;
+  grid-template-columns: clamp(200px, 21vw, 252px) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+[hidden] { display: none !important; }
+button, input, select { font: inherit; color: inherit; }
+button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 4px;
-  color: var(--credit-ink, #5f5f63);
-  font-size: 12px;
-  text-decoration: none;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 99px;
 }
+button:disabled { opacity: .55; cursor: wait; }
+button:hover { background: var(--field); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+svg { flex: none; width: 18px; height: 18px; }
+aside {
+  background: var(--sidebar);
+  border-right: 1px solid var(--linha);
+  padding: 22px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+.brand { display: flex; align-items: center; gap: 9px; padding: 0 10px; min-height: 32px; overflow-wrap: anywhere; font-weight: 600; }
+.brand img { object-fit: contain; max-width: 100%; height: 26px; }
+[data-theme="dark"] .brand img.default { filter: invert(1); }
+[data-theme="dark"] .brand img:not(.default) { background: white; border-radius: 6px; padding: 3px; }
+nav { display: grid; gap: 4px; }
+aside button { width: 100%; min-height: 39px; padding: 8px 12px; justify-content: start; border-radius: 10px; text-align: left; }
+aside button[aria-pressed="true"] { background: var(--active); }
+#theme { margin-top: auto; color: var(--suave); }
+#theme:hover { color: var(--texto); }
+main { display: flex; flex-direction: column; min-width: 0; }
+.content { margin: 0 auto; width: min(100% - 72px, 612px); padding: clamp(40px, 9vh, 98px) 0 28px; flex: 1; }
+h1 { font-size: 21px; line-height: 1.3; font-weight: 550; letter-spacing: -.035em; }
+.subtitle { color: var(--suave); font-size: 13px; margin: 6px 0 0; }
+h2 { margin: 26px 14px 8px; font-size: 14px; font-weight: 400; color: var(--suave); }
+.group { border: 1px solid var(--linha); border-radius: 15px; padding: 0 15px; }
+.row { display: grid; grid-template-columns: minmax(135px, 38%) minmax(0, 1fr); align-items: center; padding: 11px 0; gap: 0 12px; }
+.row + .row, .tip + .tip { border-top: 1px solid var(--linha); }
+label span { color: var(--suave); font-size: 12px; }
+input, select {
+  border: 1px solid var(--linha);
+  border-radius: 9px;
+  background: var(--field);
+  width: 100%;
+  min-width: 0;
+  padding: 8px 11px;
+  height: 38px;
+}
+input::placeholder { color: var(--suave); }
+input[aria-invalid="true"] { border-color: var(--danger); }
+.error { color: var(--danger); font-size: 12px; grid-column: 2; padding-top: 6px; }
+.actions { display: flex; align-items: center; justify-content: flex-end; margin-top: 18px; }
+.primary { background: var(--marca); color: var(--paper); padding: 9px 18px; font-weight: 500; min-height: 38px; }
+.primary:hover { background: var(--marca); opacity: .88; }
+.tip { padding: 15px 0; }
+.tip strong { font-weight: 500; }
+.tip p { margin-top: 4px; font-size: 13px; color: var(--suave); }
+#help .group { margin-top: 24px; }
+.developer-credit { display: flex; justify-content: flex-end; padding: 0 clamp(12px, 3vw, 32px) 12px; }
+.developer-credit a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 4px; color: var(--suave); font-size: 12px; text-decoration: none; }
 .developer-credit img { opacity: .72; }
 .developer-credit a:hover .developer-credit-name,
 .developer-credit a:focus-visible .developer-credit-name { text-decoration: underline; }
 @media (max-width: 720px) {
+  body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  aside { border: 0; border-bottom: 1px solid var(--linha); display: grid; grid-template-columns: 1fr auto; padding: 10px 16px; gap: 8px; }
+  .brand { padding: 0 4px; }
+  #theme { grid-column: 2; grid-row: 1; width: 44px; height: 44px; justify-content: center; }
+  #theme span { display: none; }
+  nav { grid-column: 1 / -1; grid-template-columns: auto auto; }
+  nav button { justify-content: center; min-height: 44px; }
+  .content { width: min(100% - 36px, 580px); padding: 28px 0; }
   .developer-credit { justify-content: center; }
   .developer-credit a { min-height: 44px; }
+  .primary, input, select { min-height: 44px; }
+  input, select { font-size: 16px; }
 }
-body { background: #fcfcfc; }
-.logo-text { text-transform: none; letter-spacing: -.035em; font-weight: 600; }
-.submit-btn { border-radius: 999px; }
+@media (max-width: 510px) {
+  .row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .error { grid-column: 1; padding: 0; }
+  .primary { width: 100%; }
+  h2 { margin-top: 20px; }
+}
+
+.password { position: relative; }
+.password input { padding-right: 44px; }
+.toggle-password { position: absolute; right: 0; top: 0; height: 100%; width: 44px; color: var(--suave); }
+.toggle-password:hover { color: var(--texto); background: transparent; }
+.error:empty, .feedback:empty, #brandFooter:empty, #strengthLabel:empty { display: none; }
+.feedback { padding: 12px 14px; border-radius: 12px; margin-top: 18px; }
+.feedback.error { background: color-mix(in srgb, var(--danger) 9%, transparent); }
+.feedback.success { color: var(--success); background: color-mix(in srgb, var(--success) 9%, transparent); }
+#strengthLabel { margin: 10px 14px 0; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--suave); }
+.strength-bar { width: 88px; height: 4px; background: var(--linha); border-radius: 4px; overflow: hidden; }
+#strengthFill { display: block; height: 100%; }
+#brandFooter { text-align: center; color: var(--suave); font-size: 12px; margin-bottom: 8px; }
+.loading .spinner { width: 15px; height: 15px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+:root:not([data-theme="dark"]) .primary { background: var(--brand-color, var(--marca)); }
+:root:not([data-theme="dark"]) .primary:hover { background: var(--brand-accent, var(--marca)); }
 </style>
 </head>
 <body>
-
-    <div class="page-wrapper">
-        <div class="card">
-            <!-- Logo area with breathing room as per PRD.
-                 Name and logo come from GET /api/branding; the values below
-                 are the fallback for when that call fails. -->
-            <div class="logo-area">
-                <div class="logo-mark">
-                    <img
-                        src="/static/brand-mark.svg"
-                        alt=""
-                        class="logo-img"
-                        id="brandLogo"
-                        draggable="false"
-                    />
-                    <div class="logo-text" id="brandName">Waguri Access</div>
-                </div>
-                <p class="page-title">Alteração de senha</p>
+<aside>
+  <div class="brand"><img id="brandLogo" class="default" src="/static/brand-mark.svg" alt=""><span id="brandName">Waguri Access</span></div>
+  <nav aria-label="Seções">
+    <button id="editor-button" aria-pressed="true" aria-controls="editor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>Senha</button>
+    <button id="help-button" aria-pressed="false" aria-controls="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.01"/></svg>Ajuda</button>
+  </nav>
+  <button id="theme" aria-label="Tema escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg><span>Tema escuro</span></button>
+</aside>
+<main>
+  <div class="content">
+    <section id="editor">
+      <h1 tabindex="-1">Alterar senha</h1>
+      <p class="subtitle">Use a conta com que você entra na rede da empresa.</p>
+      <div id="feedback" class="feedback" role="status"></div>
+      <form method="post" id="passwordForm" novalidate autocomplete="off">
+        <h2>Conta</h2>
+        <div class="group">
+          <div class="row">
+            <label for="upn">Usuário (UPN)</label>
+            <input id="upn" name="upn" type="text" autocomplete="username" placeholder="usuario@empresa.local" maxlength="256" spellcheck="false" autocapitalize="none" aria-describedby="upnError" required>
+            <p class="error" id="upnError"></p>
+          </div>
+          <div class="row">
+            <label for="currentPassword">Senha atual</label>
+            <div class="password">
+              <input id="currentPassword" name="current_password" type="password" autocomplete="current-password" maxlength="128" aria-describedby="currentPasswordError" required>
+              <button class="toggle-password" type="button" aria-label="Mostrar senha" data-target="currentPassword"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
             </div>
-
-            <!-- Feedback area -->
-            <div id="feedback" class="feedback" role="alert" aria-live="polite"></div>
-
-            <!-- Password change form -->
-            <form id="passwordForm" novalidate autocomplete="off">
-                <div class="form-group">
-                    <label for="upn">Usuário (UPN)</label>
-                    <div class="input-wrapper">
-                        <input
-                            type="text"
-                            id="upn"
-                            name="upn"
-                            placeholder="usuario@empresa.local"
-                            autocomplete="username"
-                            required
-                            maxlength="256"
-                            spellcheck="false"
-                        />
-                    </div>
-                    <div class="field-error" id="upnError"></div>
-                </div>
-
-                <div class="form-group">
-                    <label for="currentPassword">Senha atual</label>
-                    <div class="input-wrapper">
-                        <input
-                            type="password"
-                            id="currentPassword"
-                            name="current_password"
-                            placeholder="Digite sua senha atual"
-                            autocomplete="current-password"
-                            required
-                            maxlength="128"
-                        />
-                        <button type="button" class="toggle-password" data-target="currentPassword" aria-label="Mostrar senha">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                                <circle cx="12" cy="12" r="3"/>
-                            </svg>
-                        </button>
-                    </div>
-                    <div class="field-error" id="currentPasswordError"></div>
-                </div>
-
-                <div class="form-group">
-                    <label for="newPassword">Nova senha</label>
-                    <div class="input-wrapper">
-                        <input
-                            type="password"
-                            id="newPassword"
-                            name="new_password"
-                            placeholder="Digite a nova senha"
-                            autocomplete="new-password"
-                            required
-                            maxlength="128"
-                        />
-                        <button type="button" class="toggle-password" data-target="newPassword" aria-label="Mostrar senha">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                                <circle cx="12" cy="12" r="3"/>
-                            </svg>
-                        </button>
-                    </div>
-                    <div class="strength-bar"><div class="strength-bar-fill" id="strengthFill"></div></div>
-                    <div class="strength-label" id="strengthLabel"></div>
-                    <div class="field-hint">Mínimo de 8 caracteres. Siga a política de complexidade do domínio.</div>
-                    <div class="field-error" id="newPasswordError"></div>
-                </div>
-
-                <button type="submit" class="submit-btn" id="submitBtn">
-                    Alterar senha
-                    <span class="spinner"></span>
-                </button>
-            </form>
+            <p class="error" id="currentPasswordError"></p>
+          </div>
         </div>
-    </div>
-
-    <div class="footer" id="brandFooter">Waguri Access &mdash; Portal de Autoatendimento</div>
-    <footer class="developer-credit">
+        <h2>Segurança</h2>
+        <div class="group">
+          <div class="row">
+            <label for="newPassword">Nova senha</label>
+            <div class="password">
+              <input id="newPassword" name="new_password" type="password" autocomplete="new-password" maxlength="128" placeholder="Mínimo de 12 caracteres" aria-describedby="newPasswordError hint" required>
+              <button class="toggle-password" type="button" aria-label="Mostrar senha" data-target="newPassword"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <p class="error" id="newPasswordError"></p>
+          </div>
+        </div>
+        <div id="strengthLabel" hidden>
+          <span class="strength-bar"><span id="strengthFill"></span></span>
+          <span id="strengthText"></span>
+        </div>
+        <p id="hint" class="subtitle">Escolha uma senha diferente da atual e siga as regras da sua empresa.</p>
+        <div class="actions">
+          <button type="submit" class="primary" id="submitBtn">Alterar senha<span class="spinner"></span></button>
+        </div>
+      </form>
+    </section>
+    <section id="help" hidden>
+      <h1 tabindex="-1">Ajuda</h1>
+      <div class="group">
+        <div class="tip"><strong>Qual usuário devo informar?</strong><p>Use seu nome de entrada na rede, com o domínio da empresa. Ele pode ser diferente do seu e-mail.</p></div>
+        <div class="tip"><strong>Esqueci minha senha atual</strong><p>Entre em contato com a equipe de TI para recuperar o acesso. Aqui você precisa saber a senha atual.</p></div>
+        <div class="tip"><strong>A nova senha foi recusada</strong><p>Use pelo menos 12 caracteres. A empresa pode exigir uma senha mais longa ou impedir a reutilização de senhas anteriores.</p></div>
+      </div>
+    </section>
+  </div>
+  <footer>
+    <p id="brandFooter"></p>
+    <div class="developer-credit">
       <a href="https://waguri.dev/" target="_blank" rel="noopener noreferrer">
         <img src="/static/brand/waguri-mark.svg" width="15" height="17" alt="">
         <span>Desenvolvido por <span class="developer-credit-name">waguri.dev</span></span>
       </a>
-    </footer>
+    </div>
+  </footer>
+</main>
+<script>
+(() => {
+  const theme = document.getElementById('theme');
+  const root = document.documentElement;
+  function paint(dark) {
+    root.dataset.theme = dark ? 'dark' : 'light';
+    const label = dark ? 'Tema claro' : 'Tema escuro';
+    theme.setAttribute('aria-label', label);
+    theme.querySelector('span').textContent = label;
+    theme.querySelector('svg').innerHTML = dark
+      ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>'
+      : '<path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z"/>';
+  }
+  let saved;
+  try {
+    saved = localStorage.getItem('theme');
+  } catch {}
+  paint(saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+  theme.addEventListener('click', () => {
+    paint(root.dataset.theme !== 'dark');
+    try {
+      localStorage.setItem('theme', root.dataset.theme);
+    } catch {}
+  });
+  const tabs = [...document.querySelectorAll('nav button')];
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => {
+      for (const button of tabs) {
+        const section = document.getElementById(button.getAttribute('aria-controls'));
+        button.setAttribute('aria-pressed', button === tab);
+        section.hidden = button !== tab;
+      }
+      document.getElementById(tab.getAttribute('aria-controls')).querySelector('h1').focus();
+    });
+  }
+})();
 
-    <script>
-        (function () {
-            "use strict";
+(function () {
+  'use strict';
 
-            var form = document.getElementById("passwordForm");
-            var submitBtn = document.getElementById("submitBtn");
-            var feedback = document.getElementById("feedback");
-            var upnInput = document.getElementById("upn");
-            var currentPwInput = document.getElementById("currentPassword");
-            var newPwInput = document.getElementById("newPassword");
-            var strengthFill = document.getElementById("strengthFill");
-            var strengthLabel = document.getElementById("strengthLabel");
+  var form = document.getElementById('passwordForm');
+  var submitBtn = document.getElementById('submitBtn');
+  var feedback = document.getElementById('feedback');
+  var upnInput = document.getElementById('upn');
+  var currentPwInput = document.getElementById('currentPassword');
+  var newPwInput = document.getElementById('newPassword');
+  var strengthFill = document.getElementById('strengthFill');
+  var strengthLabel = document.getElementById('strengthLabel');
 
-            var UPN_REGEX = /^[a-zA-Z0-9_.+\-]+@[a-zA-Z0-9\-]+(\.[a-zA-Z0-9\-]+)*$/;
+  var UPN_REGEX = /^[a-zA-Z0-9_.+\-]+@[a-zA-Z0-9\-]+(\.[a-zA-Z0-9\-]+)*$/;
 
-            // Branding. The page ships with Waguri Access defaults and repaints itself
-            // from GET /api/branding, so an operator rebrands the portal with
-            // environment variables alone. A failed call is not an error worth
-            // showing: the defaults already on screen stay as they are.
-            var UPN_EXAMPLE = "usuario@empresa.local";
+  // Branding. The page ships with Waguri Access defaults and repaints itself
+  // from GET /api/branding, so an operator rebrands the portal with
+  // environment variables alone. A failed call is not an error worth
+  // showing: the defaults already on screen stay as they are.
+  var UPN_EXAMPLE = 'usuario@empresa.local';
 
-            function applyBranding(brand) {
-                if (brand.name) {
-                    document.getElementById("brandName").textContent = brand.name;
-                    document.title = brand.name;
-                }
-                if (brand.logo_url) {
-                    document.getElementById("brandLogo").src = brand.logo_url;
-                }
-                if (brand.color) {
-                    document.documentElement.style.setProperty("--marca", brand.color);
-                    document.documentElement.style.setProperty("--marca-escura", brand.color);
-                }
-                if (brand.color_accent) {
-                    document.documentElement.style.setProperty("--marca-acento", brand.color_accent);
-                }
-                if (brand.footer) {
-                    document.getElementById("brandFooter").textContent =
-                        brand.footer + " — Portal de Autoatendimento";
-                }
-                if (brand.upn_example) {
-                    UPN_EXAMPLE = brand.upn_example;
-                    upnInput.placeholder = brand.upn_example;
-                }
-            }
+  function applyBranding(brand) {
+    if (brand.name) {
+      document.getElementById('brandName').textContent = brand.name;
+      document.title = brand.name;
+    }
+    if (brand.logo_url) {
+      var logo = document.getElementById('brandLogo');
+      logo.classList.toggle('default', brand.logo_url === '/static/brand-mark.svg');
+      logo.src = brand.logo_url;
+    }
+    if (brand.color) {
+      document.documentElement.style.setProperty('--brand-color', brand.color);
+    }
+    if (brand.color_accent) {
+      document.documentElement.style.setProperty('--brand-accent', brand.color_accent);
+    }
+    if (brand.footer && brand.footer !== brand.name) {
+      document.getElementById('brandFooter').textContent = brand.footer;
+    }
+    if (brand.upn_example) {
+      UPN_EXAMPLE = brand.upn_example;
+      upnInput.placeholder = brand.upn_example;
+    }
+  }
 
-            fetch("/api/branding")
-                .then(function (r) { return r.ok ? r.json() : null; })
-                .then(function (brand) { if (brand) applyBranding(brand); })
-                .catch(function () { /* defaults stay */ });
+  fetch('/api/branding')
+    .then(function (r) {
+      return r.ok ? r.json() : null;
+    })
+    .then(function (brand) {
+      if (brand) applyBranding(brand);
+    })
+    .catch(function () {
+      /* defaults stay */
+    });
 
-            document.querySelectorAll(".toggle-password").forEach(function (btn) {
-                btn.addEventListener("click", function () {
-                    var target = document.getElementById(btn.getAttribute("data-target"));
-                    if (target.type === "password") {
-                        target.type = "text";
-                        btn.setAttribute("aria-label", "Ocultar senha");
-                    } else {
-                        target.type = "password";
-                        btn.setAttribute("aria-label", "Mostrar senha");
-                    }
-                });
-            });
+  document.querySelectorAll('.toggle-password').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = document.getElementById(btn.getAttribute('data-target'));
+      if (target.type === 'password') {
+        target.type = 'text';
+        btn.setAttribute('aria-label', 'Ocultar senha');
+      } else {
+        target.type = 'password';
+        btn.setAttribute('aria-label', 'Mostrar senha');
+      }
+    });
+  });
 
-            function evaluateStrength(password) {
-                if (!password) return { score: 0, label: "", color: "" };
-                var score = 0;
-                if (password.length >= 8) score++;
-                if (password.length >= 12) score++;
-                if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
-                if (/\d/.test(password)) score++;
-                if (/[^a-zA-Z0-9]/.test(password)) score++;
+  function evaluateStrength(password) {
+    if (!password) return { score: 0, label: '', color: '' };
+    var score = 0;
+    if (password.length >= 16) score++;
+    if (password.length >= 12) score++;
+    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
+    if (/\d/.test(password)) score++;
+    if (/[^a-zA-Z0-9]/.test(password)) score++;
+    if (password.length < 12) score = 1;
 
-                var levels = [
-                    { label: "", color: "" },
-                    { label: "Fraca", color: "#C0392B" },
-                    { label: "Razoavel", color: "#E67E22" },
-                    { label: "Boa", color: "#EAAB00" },
-                    { label: "Forte", color: "#27AE60" },
-                    { label: "Muito forte", color: "#00784E" }
-                ];
-                return { score: score, label: levels[score].label, color: levels[score].color };
-            }
+    var levels = [
+      { label: '', color: '' },
+      { label: 'Fraca', color: '#C0392B' },
+      { label: 'Razoável', color: '#E67E22' },
+      { label: 'Boa', color: '#EAAB00' },
+      { label: 'Forte', color: '#27AE60' },
+      { label: 'Muito forte', color: '#00784E' },
+    ];
+    return { score: score, label: levels[score].label, color: levels[score].color };
+  }
 
-            newPwInput.addEventListener("input", function () {
-                var result = evaluateStrength(newPwInput.value);
-                strengthFill.style.width = (result.score * 20) + "%";
-                strengthFill.style.backgroundColor = result.color;
-                strengthLabel.textContent = result.label;
-                strengthLabel.style.color = result.color;
-            });
+  newPwInput.addEventListener('input', function () {
+    var result = evaluateStrength(newPwInput.value);
+    strengthFill.style.width = result.score * 20 + '%';
+    strengthFill.style.backgroundColor = result.color;
+    strengthLabel.hidden = !newPwInput.value;
+    document.getElementById('strengthText').textContent = result.label || 'Fraca';
+  });
 
-            function showFieldError(id, message) {
-                var el = document.getElementById(id);
-                el.textContent = message;
-                el.classList.add("visible");
-            }
+  function showFieldError(id, message) {
+    var el = document.getElementById(id);
+    el.textContent = message;
+    document.getElementById(id.slice(0, -5)).setAttribute('aria-invalid', 'true');
+  }
 
-            function clearFieldErrors() {
-                document.querySelectorAll(".field-error").forEach(function (el) {
-                    el.textContent = "";
-                    el.classList.remove("visible");
-                });
-                document.querySelectorAll("input").forEach(function (el) {
-                    el.classList.remove("input-error");
-                });
-            }
+  form.addEventListener('input', function (event) {
+    event.target.removeAttribute('aria-invalid');
+    document.getElementById(event.target.id + 'Error').textContent = '';
+    hideFeedback();
+  });
 
-            function showFeedback(message, type) {
-                feedback.textContent = message;
-                feedback.className = "feedback visible " + type;
-            }
+  function clearFieldErrors() {
+    document.querySelectorAll('.error[id$=Error]').forEach(function (el) {
+      el.textContent = '';
+    });
+    document.querySelectorAll('input').forEach(function (el) {
+      el.removeAttribute('aria-invalid');
+    });
+  }
 
-            function hideFeedback() {
-                feedback.className = "feedback";
-                feedback.textContent = "";
-            }
+  function showFeedback(message, type) {
+    feedback.textContent = message;
+    feedback.className = 'feedback ' + type;
+  }
 
-            function validateForm() {
-                var valid = true;
+  function hideFeedback() {
+    feedback.className = 'feedback';
+    feedback.textContent = '';
+  }
 
-                if (!upnInput.value.trim()) {
-                    showFieldError("upnError", "Informe seu usuário (UPN).");
-                    upnInput.classList.add("input-error");
-                    valid = false;
-                } else if (!UPN_REGEX.test(upnInput.value.trim())) {
-                    showFieldError("upnError", "Formato inválido. Use: " + UPN_EXAMPLE);
-                    upnInput.classList.add("input-error");
-                    valid = false;
-                }
+  function validateForm() {
+    var valid = true;
 
-                if (!currentPwInput.value) {
-                    showFieldError("currentPasswordError", "Informe sua senha atual.");
-                    currentPwInput.classList.add("input-error");
-                    valid = false;
-                }
+    if (!upnInput.value.trim()) {
+      showFieldError('upnError', 'Informe seu usuário (UPN).');
+      valid = false;
+    } else if (!UPN_REGEX.test(upnInput.value.trim())) {
+      showFieldError('upnError', 'Formato inválido. Use: ' + UPN_EXAMPLE);
+      valid = false;
+    }
 
-                if (!newPwInput.value) {
-                    showFieldError("newPasswordError", "Informe a nova senha.");
-                    newPwInput.classList.add("input-error");
-                    valid = false;
-                } else if (newPwInput.value.length < 8) {
-                    showFieldError("newPasswordError", "A nova senha deve ter ao menos 8 caracteres.");
-                    newPwInput.classList.add("input-error");
-                    valid = false;
-                } else if (newPwInput.value === currentPwInput.value) {
-                    showFieldError("newPasswordError", "A nova senha deve ser diferente da senha atual.");
-                    newPwInput.classList.add("input-error");
-                    valid = false;
-                }
+    if (!currentPwInput.value) {
+      showFieldError('currentPasswordError', 'Informe sua senha atual.');
+      valid = false;
+    } else if (currentPwInput.value.length < 12) {
+      showFieldError(
+        'currentPasswordError',
+        'Este portal exige pelo menos 12 caracteres. Se sua senha atual for mais curta, procure a equipe de TI.',
+      );
+      valid = false;
+    }
 
-                return valid;
-            }
+    if (!newPwInput.value) {
+      showFieldError('newPasswordError', 'Informe a nova senha.');
+      valid = false;
+    } else if (newPwInput.value.length < 12) {
+      showFieldError('newPasswordError', 'A nova senha deve ter ao menos 12 caracteres.');
+      valid = false;
+    } else if (newPwInput.value === currentPwInput.value) {
+      showFieldError('newPasswordError', 'A nova senha deve ser diferente da senha atual.');
+      valid = false;
+    }
 
-            form.addEventListener("submit", function (e) {
-                e.preventDefault();
-                clearFieldErrors();
-                hideFeedback();
+    return valid;
+  }
 
-                if (!validateForm()) return;
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    clearFieldErrors();
+    hideFeedback();
 
-                submitBtn.disabled = true;
-                submitBtn.classList.add("loading");
+    if (!validateForm()) {
+      form.querySelector('[aria-invalid="true"]').focus();
+      return;
+    }
 
-                var payload = {
-                    upn: upnInput.value.trim(),
-                    current_password: currentPwInput.value,
-                    new_password: newPwInput.value
-                };
+    submitBtn.disabled = true;
+    submitBtn.classList.add('loading');
 
-                fetch("/api/change-password", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload)
-                })
-                .then(function (response) {
-                    return response.json().then(function (data) {
-                        return { status: response.status, data: data };
-                    });
-                })
-                .then(function (result) {
-                    if (result.data.success) {
-                        showFeedback(result.data.message, "success");
-                        form.reset();
-                        strengthFill.style.width = "0%";
-                        strengthLabel.textContent = "";
-                    } else {
-                        showFeedback(result.data.message, "error");
-                    }
-                })
-                .catch(function () {
-                    showFeedback("Erro de conexao. Verifique sua rede e tente novamente.", "error");
-                })
-                .finally(function () {
-                    submitBtn.disabled = false;
-                    submitBtn.classList.remove("loading");
-                });
-            });
-        })();
-    </script>
+    var payload = {
+      upn: upnInput.value.trim(),
+      current_password: currentPwInput.value,
+      new_password: newPwInput.value,
+    };
+
+    fetch('/api/change-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+      .then(function (response) {
+        return response.json().then(function (data) {
+          return { status: response.status, data: data };
+        });
+      })
+      .then(function (result) {
+        if (result.data.success) {
+          showFeedback(result.data.message, 'success');
+          form.reset();
+          strengthFill.style.width = '0%';
+          strengthLabel.hidden = true;
+          [currentPwInput, newPwInput].forEach(function (input) {
+            input.type = 'password';
+          });
+          document.querySelectorAll('.toggle-password').forEach(function (button) {
+            button.setAttribute('aria-label', 'Mostrar senha');
+          });
+        } else {
+          showFeedback(result.data.message, 'error');
+        }
+      })
+      .catch(function () {
+        showFeedback('Erro de conexão. Verifique sua rede e tente novamente.', 'error');
+      })
+      .finally(function () {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('loading');
+      });
+  });
+})();
+</script>
 </body>
 </html>
