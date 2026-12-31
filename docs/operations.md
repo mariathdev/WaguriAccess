@@ -56,3 +56,7 @@ The browser reads `GET /api/branding` on page load. After editing `.env`, run `d
 | `BRAND_COLOR` and `BRAND_COLOR_ACCENT` | Primary action and hover colors in light mode. Use hexadecimal values with sufficient contrast against white text. |
 | `BRAND_UPN_EXAMPLE` | Placeholder illustrating the company's sign-in format. |
 | `BRAND_FOOTER` | Optional additional text beside the developer credit. A repeated brand name stays hidden. |
+
+### Log routing
+
+Filter on `logger=waguri-access` for application and directory events. Startup and shutdown also include `service=waguri-access`. The Compose service name stays unchanged so existing deployment commands still target the same container.

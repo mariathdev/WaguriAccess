@@ -31,7 +31,7 @@ logging.basicConfig(
     format="%(asctime)s level=%(levelname)s logger=%(name)s %(message)s",
     handlers=[logging.StreamHandler(sys.stdout)],
 )
-logger = logging.getLogger("openad")
+logger = logging.getLogger("waguri-access")
 
 
 @asynccontextmanager
@@ -56,9 +56,9 @@ async def lifespan(app: FastAPI):
         else:
             logger.warning("startup ldap_probe=failed detail=%s", detail)
 
-    logger.info("startup service=openad status=ready port=8000")
+    logger.info("startup service=waguri-access status=ready port=8000")
     yield
-    logger.info("shutdown service=openad")
+    logger.info("shutdown service=waguri-access")
 
 
 app = FastAPI(

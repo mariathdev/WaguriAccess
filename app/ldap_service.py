@@ -16,7 +16,7 @@ from ldap3.utils.conv import escape_filter_chars
 from app.config import settings
 from app.ldap_client import build_server, extract_ad_error_code, open_connection
 
-logger = logging.getLogger("openad")
+logger = logging.getLogger("waguri-access")
 
 # Mapping of AD sub-error codes to user-facing Portuguese messages
 _AD_ERROR_MESSAGES: dict[str, str] = {

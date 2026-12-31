@@ -15,7 +15,7 @@ from ldap3.core.exceptions import LDAPException
 
 from app.config import settings
 
-logger = logging.getLogger("openad")
+logger = logging.getLogger("waguri-access")
 
 
 def _build_tls() -> Tls | None:
