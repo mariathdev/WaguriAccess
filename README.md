@@ -17,6 +17,15 @@ Employees who know their current password can change it from a desktop or phone.
 
 [![Waguri Access password form with account and security sections](docs/capturas/portal.webp)](docs/capturas/portal.webp)
 
+<details>
+<summary>Change a password</summary>
+
+Follow a request from the attempt limit to the directory connection. The security tests run without a live domain.
+
+[Attempt limits](app/rate_limiter.py) · [Security tests](tests/test_security.py)
+
+</details>
+
 ## Getting started
 
 ```sh
@@ -66,4 +75,6 @@ Remove any previously delegated Reset Password rights. The service account only 
 - [Environment template](.env.example) lists the settings read by the [configuration module](app/config.py).
 - [Compose service](docker-compose.yml) defines the port, health checks, resource limit and log rotation. The [Dockerfile](Dockerfile) describes the runtime.
 
-[All rights reserved](LICENSE.md) · [Waguri](https://waguri.dev)
+[All rights reserved](LICENSE.md)
+
+<p align="center"><a href="https://waguri.dev/"><img src="docs/brand/waguri-mark.svg" alt="" width="17" height="19"></a> &nbsp;<sub>Desenvolvido por <a href="https://waguri.dev/">Waguri.dev</a></sub></p>
